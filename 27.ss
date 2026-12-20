@@ -1,26 +1,26 @@
 ;; Group the elements of a set into disjoint subsets
-(define combinations
-  (lambda (ls n)
-    (cond [(= n 0) (list '())]
-	  [(null? ls) '()]
-	  [else (append (map (lambda (x)
-			      (cons (car ls) x))
-			     (combinations (cdr ls) (- n 1)))
-			(combinations (cdr ls) n))])))
 (define group3
   (lambda (ls)
+    (define enumerate
+      (lambda (ls n)
+	(cond [(= n 0) (list '())]
+	      [(null? ls) '()]
+	      [else (append (enumerate (cdr ls) n)
+			    (map (lambda (e)
+				   (cons (car ls) e))
+				 (enumerate (cdr ls) (- n 1))))])))
     (apply append
-	   (map (lambda (group1)
-		  (let ([remaining1 (filter (lambda (x)
-					      (not (memq x group1)))
-					    ls)])
-		    (map (lambda (group2)
-			   (let ([remaining2 (filter (lambda (x)
-						       (not (memq x group2)))
-						     remaining1)])
-			     (list group1 group2 remaining2)))
-			 (combinations remaining1 3))))
-		  (combinations ls 2)))))
+	   (map (lambda (element2)
+		  (map (lambda (element3)
+			 (list element2 element3 (filter (lambda (e)
+							   (and (not (memq e element2))
+								(not (memq e element3))))
+							 ls)))
+		       (enumerate (filter (lambda (e)
+					    (not (memq e element2)))
+					  ls)
+				  3)))
+		(enumerate ls 2)))))
 
 (display (group3 '(aldo beat carla david evi flip gary hugo ida)))
 (newline)
