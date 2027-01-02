@@ -40,11 +40,11 @@
 
 (define table
   (lambda (v1 v2 ls)
-      (let ([result (eval `(let ([,v1 #t]
-				 [,v2 #t])
-			     ,ls))])
-	(printf "~a ~a ~a\n" v1 v2 result))))
+    (for-each (lambda (v)
+		(let ([result (eval `(let ([,v1 ,(car v)]
+					   [,v2 ,(cadr v)])
+				       ,ls))])
+		  (printf "~a ~a ~a\n" (car v) (cadr v) result)))
+	      '((#t #t) (#t #f) (#f #t) (#f #f)))))
 
 (table 'A 'B '(and A (or A B)))
-(newline)
-		    
